@@ -30,6 +30,78 @@ shadcn/ui는 조합 가능하고 접근성을 고려한 컴포넌트를 제공�
 
 shadcn/ui는 컴포넌트를 자주 추가하므로, 나중에 보시면 개수가 달라져 있을 수 있습니다.
 
+---
+
+66개를 7개 대분류, 22개 세부 그룹으로 다시 나눴습니다. 새로 추가된 컴포넌트 중 일부는 상세 문서를 확인해 위치를 옮겼습니다. 예를 들어 Empty는 피드백으로, Navigation Menu는 내비게이션으로 옮겼습니다.
+
+## 1. 입력/폼 (20)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 버튼/액션 | Button, Button Group, Toggle, Toggle Group | 클릭 실행, 켜기/끄기 상태 전환 |
+| 텍스트 입력 | Input, Input Group, Input OTP, Textarea | 한 줄·여러 줄 입력, 아이콘/버튼 결합, 인증번호 |
+| 선택 | Checkbox, Radio Group, Switch, Select, Native Select, Combobox, Slider | 단일·다중 선택, 검색형 선택, 범위 값 |
+| 날짜 | Calendar, Date Picker | 달력 표시, 날짜 선택 입력 |
+| 폼 구조 | Field, Label, Questionnaire | 라벨·설명·에러 묶음, 단계형 설문 |
+
+Questionnaire는 단일 선택, 다중 선택, 자유 입력, 건너뛰기가 가능한 질문을 여러 단계로 제공하는 컴포넌트입니다. 설문이나 온보딩 화면에 맞습니다.
+
+## 2. 오버레이 (11)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 모달 | Dialog, Alert Dialog | 화면 중앙 팝업, 삭제 같은 위험 작업 확인 |
+| 슬라이드 패널 | Sheet, Drawer | 측면 패널(상세, 필터), 하단 패널(모바일) |
+| 플로팅 정보 | Popover, Hover Card, Tooltip | 클릭 시 패널, 마우스를 올리면 미리보기, 짧은 설명 |
+| 메뉴 | Dropdown Menu, Context Menu, Menubar, Command | 버튼 메뉴, 우클릭 메뉴, 앱 상단 메뉴, ⌘K 검색 |
+
+## 3. 내비게이션 (5)
+
+| 컴포넌트 | 용도 |
+|---|---|
+| Sidebar | LNB |
+| Navigation Menu | GNB (상단 메가 메뉴) |
+| Breadcrumb | 현재 위치 경로 |
+| Tabs | 같은 화면 안에서 보기 전환 |
+| Pagination | 페이지 이동 |
+
+## 4. 레이아웃/구조 (10)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 컨테이너 | Card, Item | 콘텐츠 박스, 목록 한 줄 단위 |
+| 분할/영역 | Separator, Resizable, Scroll Area, Aspect Ratio | 구분선, 크기 조절 패널, 스크롤 영역, 비율 고정 |
+| 펼침/전환 | Accordion, Collapsible, Carousel | 접고 펼치는 목록, 단일 토글 영역, 슬라이드 |
+| 전역 설정 | Direction | 텍스트 방향(LTR/RTL) 설정 (이름 기준 추정) |
+
+## 5. 데이터 표시 (8)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 표/차트 | Table, Data Table, Chart | 기본 표, 정렬·필터·페이징 표, 그래프 |
+| 라벨/식별 | Avatar, Badge, Kbd | 프로필 이미지, 상태 태그, 단축키 표시 |
+| 텍스트/코드 | Typography, Code Block | 제목·본문 스타일, 코드 표시 |
+
+## 6. 피드백/상태 (6)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 알림 | Alert, Toast | 화면 안의 고정 알림, 잠깐 떴다 사라지는 알림 |
+| 로딩/진행 | Progress, Spinner, Skeleton | 진행률, 처리 중 표시, 로딩 중 자리 표시 |
+| 빈 상태 | Empty | 데이터가 없을 때 안내 |
+
+## 7. 채팅/AI (6)
+
+| 세부 그룹 | 컴포넌트 | 용도 |
+|---|---|---|
+| 메시지 | Message, Bubble, Message Scroller | 메시지 단위, 말풍선, 대화 스크롤 영역 |
+| 대화 구분 | Marker | 대화 중 날짜·시스템 메시지 구분선 |
+| 입력 보조 | Attachment | 첨부 파일 표시 (이름 기준 추정) |
+| 에이전트 | Trace | AI 작업 단계 표시 |
+
+Bubble은 좌우 정렬, 연속 메시지 그룹화, 반응(이모지) 표시, 접기/펼치기 기능을 지원합니다. Trace는 에이전트가 추론, 도구 호출, 파일 수정 같은 단계를 아이콘과 제목이 붙은 줄 목록으로 보여줍니다.
+
+이렇게 나누면 개수가 66개로 맞습니다. 앞서 말씀하신 대시보드 기준으로 보면 Header에는 2·3번, Content에는 4·5·6번 그룹을 주로 쓰고, 7번은 AI 채팅 기능을 넣을 때만 필요합니다.
 
 ---
 
