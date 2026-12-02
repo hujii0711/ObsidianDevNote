@@ -78,3 +78,4 @@
 - [ ] CLI를 FastAPI 기반으로
 - [ ] demo_fsd 프로젝트
 - [ ] Youtube Data API 사용해보기
+- [ ] postgreSQL crud 데모
