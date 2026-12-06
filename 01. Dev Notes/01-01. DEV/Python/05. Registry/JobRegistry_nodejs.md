@@ -30,8 +30,7 @@ JavaScript의 `Map`을 활용하면 별도의 라이브러리 없이 구현할 �
 ### 2.1 JobRegistry 구현
 
 `job-registry.js`
-
-```
+```js
 class JobRegistry {
     constructor() {
         this.jobs = new Map();
@@ -79,8 +78,7 @@ module.exports = JobRegistry;
 ### 2.2 Job 구현
 
 `jobs/data-job.js`
-
-```
+```js
 async function collectData() {
     console.log("데이터 수집 작업 실행");
 
@@ -94,8 +92,7 @@ module.exports = collectData;
 ```
 
 `jobs/email-job.js`
-
-```
+```js
 async function sendEmail(email) {
     console.log(`${email} 에 이메일 발송`);
 
@@ -111,8 +108,7 @@ module.exports = sendEmail;
 ### 2.3 Job 등록 및 실행
 
 `main.js`
-
-```
+```js
 const JobRegistry = require("./job-registry");
 
 const collectData = require("./jobs/data-job");
@@ -142,7 +138,6 @@ main();
 ```
 
 **실행 결과**
-
 ```
 [ 'data_collect', 'email_send' ]
 
@@ -159,7 +154,7 @@ JavaScript에서는 고차 함수(Higher-Order Function)를 활용할 수 있다
 
 ### 3.1 JobRegistry 구현
 
-```
+```js
 class JobRegistry {
     static jobs = new Map();
 
@@ -184,7 +179,7 @@ class JobRegistry {
 
 ### 3.2 사용 방법
 
-```
+```js
 const collectData = JobRegistry.register("data_collect")(
     async () => {
         console.log("데이터 수집 실행");
@@ -253,8 +248,7 @@ src/
 ### 5.1 Job 구현
 
 `jobs/data-collection.job.js`
-
-```
+```js
 module.exports = async function collectData() {
     console.log("데이터 수집 시작");
 
@@ -269,8 +263,7 @@ module.exports = async function collectData() {
 ### 5.2 Job 등록
 
 `jobs/index.js`
-
-```
+```js
 const registry = require("../core/registry/job-registry");
 
 const collectData = require("./data-collection.job");
@@ -288,8 +281,7 @@ module.exports = registry;
 ### 5.3 Job Service
 
 `services/job.service.js`
-
-```
+```js
 const registry = require("../jobs");
 
 class JobService {
@@ -309,8 +301,7 @@ module.exports = new JobService();
 ### 5.4 Job Controller
 
 `controllers/job.controller.js`
-
-```
+```js
 const jobService = require("../services/job.service");
 
 exports.executeJob = async (req, res, next) => {
@@ -333,8 +324,7 @@ exports.executeJob = async (req, res, next) => {
 ### 5.5 Job Router
 
 `routes/job.routes.js`
-
-```
+```js
 const express = require("express");
 const router = express.Router();
 
@@ -399,15 +389,10 @@ JobRegistry는 작업을 등록하고 찾아서 실행하는 관리 구조이지
 각 구성 요소의 역할은 다음과 같다.
 
 1. **Express API**: 클라이언트의 작업 실행 요청 수신
-    
 2. **JobRegistry**: 실행할 작업 종류와 핸들러 관리
-    
 3. **JobQueue**: 작업 대기열 및 분배
-    
 4. **Redis**: 작업 큐 데이터 저장 및 전달
-    
 5. **Worker Process**: 실제 작업 처리
-    
 
 이 구조에서는 Registry가 작업 종류를 관리하고, BullMQ가 작업을 큐에 넣고 관리하며, Worker가 실제 작업을 수행한다.
 
@@ -435,15 +420,10 @@ Node.js에서 JobRegistry를 구현하는 방법은 크게 두 가지다.
 대규모 Express 프로젝트에서는 다음 구조를 추천한다.
 
 - Map 기반 JobRegistry를 Core에 구현
-    
 - 실제 Job은 별도 모듈로 분리
-    
 - JobService에서 작업 실행 관리
-    
 - 작업이 많거나 실행 시간이 길면 BullMQ 도입
-    
 - Worker Process를 API 서버와 분리하여 운영
-    
 
 이렇게 하면 새로운 Job이 추가되더라도 Registry의 내부 구현을 변경하지 않고 등록만 추가하면 되므로 유지보수와 확장에 유리하다.
 

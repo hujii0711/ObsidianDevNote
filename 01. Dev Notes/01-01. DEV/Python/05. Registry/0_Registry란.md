@@ -14,7 +14,7 @@
 
 작업 유형에 따라 직접 함수를 호출하는 방식이다.
 
-```
+```python
 if job_type == "email":
     send_email()
 
@@ -31,7 +31,7 @@ elif job_type == "data":
 
 Registry를 사용하면 작업 이름과 실제 실행 함수를 매핑할 수 있다.
 
-```
+```python
 job_registry = {
     "email": send_email,
     "report": generate_report,
@@ -98,7 +98,7 @@ Registry와 함께 자주 등장하는 개념이 Factory다.
 
 ### 구현 예제
 
-```
+```python
 class Registry:
     def __init__(self):
         self.items = {}
@@ -121,7 +121,7 @@ class Factory:
 
 ### 사용 방법
 
-```
+```python
 class EmailService:
     pass
 
@@ -179,7 +179,7 @@ DI Container는 객체 생성과 의존성 주입을 중앙에서 관리하는 �
 
 예를 들어 FastAPI에서는 다음과 같이 `Depends()`를 이용해 의존성을 주입할 수 있다.
 
-```
+```python
 from fastapi import FastAPI, Depends
 
 app = FastAPI()
@@ -218,15 +218,10 @@ def get_users(
 소프트웨어에서 Registry의 핵심 목적은 다음과 같다.
 
 1. 중앙 집중식 등록 및 조회
-    
 2. 코드 간 결합도 감소
-    
 3. 새로운 기능 추가 및 확장 용이
-    
 4. 객체와 기능의 관리 편의성 향상
-    
 5. 동적으로 대상 검색 및 실행 가능
-    
 
 결국 Registry는 **중앙 집중식 등록 및 조회를 통해 코드의 확장성과 관리 편의성을 높이는 설계 패턴 또는 관리 구조**라고 이해하면 된다.
 

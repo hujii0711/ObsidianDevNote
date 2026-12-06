@@ -55,3 +55,59 @@ app/
 - **동기 호출:** 대상 모듈의 **Application 계층 유스케이스** 또는 명시적인 공개 인터페이스/포트만 호출합니다.
 
 - **비동기·이벤트 기반:** 주문 생성 같은 사건이 발생했을 때 도메인/애플리케이션 이벤트를 발행하고, 다른 모듈이 이를 구독해 후속 처리를 수행하도록 분리하면 모듈 간 결합을 낮출 수 있습니다.
+
+---
+
+FastAPI에서 DDD(Domain-Driven Design, 도메인 주도 설계)의 4계층 구조를 적용하면 라우터, 비즈니스 규칙, 데이터베이스 접근이 한 곳에 섞이는 것을 막고 업무 모듈 단위로 유지보수성을 높일 수 있습니다.
+
+## 계층별 역할과 업무 모듈 구성
+
+일반적인 의존성 방향은 **Presentation → Application → Domain**이며, **Infrastructure**는 Domain이 정의한 인터페이스(포트/리포지토리 추상화)를 구현하거나 외부 기술 세부 사항을 캡슐화합니다.
+
+  ![[스크린샷 2026-12-06 오전 2.26.24.png]]
+
+|**계층**|**핵심 역할**|**주요 구성 요소(업무 모듈 내)**|**FastAPI 매핑 요소**|
+|---|---|---|---|
+|**Presentation**|외부 요청 수신 및 응답 직렬화|라우터, 요청/응답 스키마, 예외 핸들러|`APIRouter`, Pydantic 모델, `Depends`, HTTP 예외|
+|**Application**|유스케이스 흐름 조율, 트랜잭션 경계 관리|커맨드/쿼리 핸들러, 애플리케이션 서비스, DTO|서비스 오케스트레이션, DB 세션/트랜잭션 단위 제어|
+|**Domain**|핵심 비즈니스 규칙, 상태 전이, 불변식 보호|엔티티, 애그리거트, 값 객체, 도메인 서비스, 리포지토리 인터페이스, 도메인 이벤트|순수 Python 클래스/데이터클래스/ABC (프레임워크·ORM 독립)|
+|**Infrastructure**|기술적 구현체 및 외부 시스템 연동|ORM 모델, 리포지토리 구현체, 외부 API 클라이언트, 메시징·캐시 어댑터|SQLAlchemy/Tortoise 모델, HTTP 클라이언트, 큐·스토리지 연동|
+
+## 업무 모듈(Bounded Context / Feature) 폴더 구조 예시
+
+수평 계층(`routers/`, `models/`, `services/`) 대신 업무 모듈(`orders/`, `users/`, `payments/`)을 최상위에 두고 각 모듈 내부에 4계층을 배치하면 업무 경계가 명확해집니다.
+
+Plaintext
+
+```
+app/
+├── main.py
+├── core/                  # 전역 설정, 공통 예외 매핑, 보안·DB 연결 팩토리
+└── modules/
+    └── orders/            # '주문' 업무 모듈
+        ├── presentation/
+        │   ├── router.py  # FastAPI 엔드포인트, HTTP 상태 코드 및 스키마 바인딩
+        │   └── schemas.py # API 입출력 Pydantic 스키마
+        ├── application/
+        │   ├── commands.py # 생성·취소·결제요청 등 유스케이스 및 DTO
+        │   └── queries.py  # 조회 유스케이스
+        ├── domain/
+        │   ├── entities.py # Order, OrderItem 등 애그리거트 및 도메인 규칙
+        │   ├── value_objects.py # Money, OrderStatus 등 불변 값 객체
+        │   ├── repositories.py # OrderRepository 추상 인터페이스
+        │   └── exceptions.py # 도메인 규칙 위반 예외
+        └── infrastructure/
+            ├── models.py     # ORM 테이블 매핑 모델
+            ├── repositories.py # OrderRepository 구현체 및 도메인-ORM 변환
+            └── clients.py    # 결제·재고 등 외부 시스템 어댑터
+```
+
+## 실무 설계 시 핵심 원칙
+
+- **Domain 계층의 순수성 유지:** `domain/` 내부에는 FastAPI 객체(`Request`, `HTTPException`)나 ORM 세션을 직접 import하지 않는 것이 좋습니다. 비즈니스 규칙을 단위 테스트로 빠르게 검증할 수 있습니다.
+    
+- **스키마와 엔티티 분리:** `presentation/schemas.py`는 HTTP 계약용 Pydantic 모델로 두고, `domain/` 모델과 명시적으로 변환해야 외부 API 변경이 도메인 모델을 흔들지 않습니다.
+    
+- **트랜잭션은 Application 계층에서 제어:** 단일 엔티티 수정이나 여러 리포지토리·외부 호출이 엮이는 유스케이스의 커밋·롤백 경계는 `application/`에서 관리합니다.
+    
+- **모듈 간 직접 참조 최소화:** 다른 업무 모듈(`payments`, `inventory`)과 협업할 때는 내부 ORM 모델이나 세부 구현을 직접 끌어오기보다 애플리케이션 서비스 인터페이스나 도메인 이벤트를 통해 결합도를 낮추는 편이 안전합니다.
