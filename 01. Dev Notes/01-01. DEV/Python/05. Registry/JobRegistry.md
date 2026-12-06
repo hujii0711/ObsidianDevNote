@@ -1,3 +1,4 @@
+
 `POST /projects/{pid}/steps/script/run` 요청은 FastAPI에서 **백그라운드 작업을 시작**하고, 단계가 실제로 시작된 뒤 `jobId`를 반환합니다. 이후 진행 상황은 별도의 SSE 요청으로 받습니다.
 
 ### 요청 처리 순서
@@ -35,6 +36,36 @@ POST /projects/{pid}/steps/script/run
 ```
 
 이 요청은 별도 프로세스를 띄우지 않습니다. 단계 실행과 결과 저장은 FastAPI 서버 프로세스 안의 작업 스레드에서 이뤄집니다. 관련 구현은 [router.py (line 23)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/presentation/router.py:23), [registry.py (line 123)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/application/registry.py:123), [run_job.py (line 31)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/run_job.py:31), [runner.py (line 117)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/runner.py:117)에 있습니다.
+
+---
+
+`POST /projects/{pid}/steps/script/run` 요청에서는 **작업용 스레드 안에서 `run_job()`이 실행되고, 그 안에서 대본 LangGraph가 별도의 그래프 스레드로 실행**됩니다. 즉, 이 요청은 CLI를 띄우지 않고 서버 프로세스 안에서 스레드 두 단계로 처리합니다.
+
+### 실행 흐름
+
+1. `JobRegistry`가 `ThreadJobExecutor`를 통해 작업 스레드를 시작합니다.
+2. 작업 스레드가 `run_job()`을 호출해 프로젝트와 입력을 확인하고 `run.lock`을 잡습니다.
+3. `run_step()`이 `started`와 `plan` 이벤트를 보낸 뒤 `script` 러너를 실행합니다. 이 시점에 POST 요청이 `jobId`를 응답합니다.
+4. `script` 러너가 선택한 기사와 출처 자료를 읽고 LangGraph를 만듭니다.
+5. `stream_graph()`가 그래프 전용 스레드를 만들고, 실행 스레드는 큐에서 그래프 이벤트를 받아 서버 이벤트 루프로 전달합니다.
+6. 그래프 노드가 순서대로 대본을 생성·검사합니다. 결과가 준비되면 러너가 가드 결과를 계산하고, `run_step()`이 결과를 프로젝트에 저장한 뒤 `done` 이벤트를 보냅니다.
+
+그래프 자체는 다음 순서입니다.
+
+```
+load_memory → write_script → guard_script
+                            ├─ blocking 위반 + 재작성 횟수 남음 → write_script로 반복
+                            └─ 그 외 → finish → 종료
+```
+
+- `load_memory`: 사용자 선호를 그래프 상태에 불러옵니다.
+- `write_script`: 기사 자료를 바탕으로 LLM에 대본을 요청하고 `script.txt`에 기록합니다.
+- `guard_script`: 길이·금지어·출처 일치 등의 검사를 합니다. blocking 위반이 있고 재작성 횟수가 남아 있으면 피드백을 넣어 다시 작성합니다.
+- 그래프 종료 후 러너가 hook/body/CTA를 나누고 추가 가드 검사를 한 다음 결과를 프로젝트 상태에 저장합니다.
+
+진행 이벤트는 `stream_graph()`가 만든 큐를 거쳐 작업 스레드 → `JobRegistry` → SSE 구독자 순서로 전달됩니다. 그래서 POST 응답으로 `jobId`를 받은 뒤에도 그래프는 계속 실행되며, 프론트는 `GET /jobs/{jobId}/events`로 상태를 받습니다.
+
+코드 위치: [script.py (line 45)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/steps/script.py:45), [nodes/script.py (line 24)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/nodes/script.py:24), [events.py (line 140)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/events.py:140), [runner.py (line 257)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/runner.py:257).
 
 ---
 

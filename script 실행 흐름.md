@@ -1,0 +1,114 @@
+`POST /projects/{pid}/steps/script/run`은 `script` 대본 생성 그래프를 작업으로 시작합니다. 전체 흐름은 **FastAPI 요청 → 작업 스레드 → `run_job()` → 단계 러너 → LangGraph 그래프 스레드 → 결과 저장 및 SSE 이벤트** 순서입니다.
+
+### 1. 앱 설정 시 작업 실행기를 준비
+앱이 생성될 때 [api/app.py (line 34)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/api/app.py:34)는 저장소 묶음과 `execute()` 함수를 만들고, `JobRegistry(ThreadJobExecutor(execute), ...)`를 앱 상태에 등록합니다.
+
+`execute()`는 전달받은 작업 정보를 `run_job()`에 넘깁니다. 요청이 올 때 CLI를 실행하는 것은 아닙니다.
+
+### 2. 요청을 라우터로 전달
+FastAPI 앱의 공통 의존성인 `require_token`이 `X-Shorts-Token`을 확인합니다. 그 뒤 [modules/job/presentation/router.py (line 23)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/presentation/router.py:23)의 `run_step()`이 실행됩니다.
+
+라우터는 다음을 처리합니다.
+- `require_step("script")`으로 단계 ID를 확인합니다.
+- 요청 본문을 JSON으로 읽습니다. 본문은 선택 사항입니다.
+- `JobRegistry.start(pid, "script", body)`를 호출합니다.
+
+### 3. `JobRegistry`가 작업을 만들고 시작을 기다림
+[JobRegistry.start() (line 122)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/application/registry.py:122)는 이미 끝나지 않은 작업이 있는지 확인합니다. 작업 중이면 `409 busy`를 반환합니다.
+가능하면 `jobId`와 작업 상태를 만들고 실행기에 작업을 제출합니다. 이후 `started` 이벤트를 최대 20초 기다립니다. 시작 확인 전까지 POST 요청은 응답을 기다립니다.
+
+### 4. 작업 스레드가 `run_job()`을 호출
+[ThreadJobExecutor.submit() (line 22)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/infrastructure/thread_executor.py:22)가 `shorts-{jobId}`라는 daemon 스레드를 띄웁니다. 이 스레드에서 `api/app.py`의 `execute()`가 `run_job()`을 호출합니다.
+
+`run_job()`은 작업 ID와 입력 형식을 확인하고 프로젝트를 불러옵니다. 이어 실행 잠금 `run.lock`과 선호 설정 세션을 열고, `run_step()`에 실행을 넘깁니다. 프로젝트가 없거나 잠금을 얻지 못하는 등 시작 전에 문제가 생기면 예외가 HTTP 오류로 변환됩니다.
+
+### 5. `run_step()`이 프로젝트 상태를 `running`으로 바꾸고 이벤트 전송
+[engine/runner.py (line 117)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/runner.py:117)의 `run_step()`은 등록된 `script` 러너와 선행 단계 조건을 확인합니다. 통과하면 프로젝트 파일에 `script` 상태를 `running`으로 기록합니다.
+
+그 다음 `started`와 `plan` 이벤트를 보냅니다. `JobRegistry`가 `started`를 받으면 대기 중인 POST 요청을 풀어 `{"jobId":"…"}`를 응답합니다. 이때 대본 생성은 계속 진행 중입니다.
+
+### 6. `script` 러너가 대본 그래프를 구성하고 입력 자료를 준비
+`load_runners()`가 `script.RUNNER`를 등록합니다. 러너의 실제 함수는 [`steps/script.py`의 `run()` (line 63)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/steps/script.py:63)입니다.
+
+여기서 선택된 기사와 출처 자료를 읽고 그래프 입력 상태를 만듭니다. 요청에 수정 코멘트가 있고 이전 대본이 있으면 해당 내용도 상태에 포함합니다. 이어 `build_script_graph()`가 LangGraph를 구성하고, `stream_graph()`를 호출해 실행합니다.
+
+```
+load_memory → write_script → guard_script
+                            ├─ 재작성 조건 충족 → write_script 반복
+                            └─ 그 외 → finish → 종료
+```
+
+### 7. 그래프 전용 스레드에서 노드를 실행
+[`engine/events.py`의 `_chunks()` (line 156)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/events.py:156)가 `stream_graph`라는 daemon 스레드를 띄웁니다. LangGraph 그래프는 이 스레드에서 실행되고, `stream_graph()`를 호출한 작업 스레드는 큐에서 그래프 이벤트를 꺼냅니다.
+
+- `load_memory`: 선호 데이터를 그래프 상태에 불러옵니다.
+- `write_script`: LLM에 대본을 요청하고 `script.txt`로 저장합니다.
+- `guard_script`: 대본의 길이·금지어·출처 관련 조건을 검사합니다. 다시 쓰기 조건에 해당하고 횟수가 남아 있으면 `write_script`로 돌아갑니다.
+
+작업 스레드는 큐에서 받은 노드·로그·LLM 스트리밍 이벤트를 `emit()`으로 전달합니다. `JobRegistry`가 이를 작업 이벤트로 보관하고, SSE 구독자에게 전달합니다. 각 스레드의 역할은 다음과 같습니다.
+
+```
+FastAPI 이벤트 루프: 요청과 job/SSE 상태 관리
+  └─ 작업 스레드: run_job(), run_step(), stream_graph()의 이벤트 중계
+       └─ 그래프 스레드: LangGraph 노드와 LLM 호출
+```
+
+### 8. 결과를 저장하고 `done` 전송
+그래프가 끝나면 `steps/script.py`가 대본을 hook/body/CTA로 정리하고 추가 가드 검사를 한 뒤 결과를 반환합니다. `run_step()`은 결과를 프로젝트 상태에 저장하고 `script`를 `succeeded`로 표시한 다음 `done` 이벤트를 보냅니다. 실패나 취소 때도 상태를 정리하고 각각 `failed` 또는 `canceled`인 `done`을 보냅니다.
+
+프론트는 POST 응답으로 받은 `jobId`를 사용해 `GET /jobs/{jobId}/events`를 요청합니다. 이벤트는 POST 처리 중에도 버퍼에 쌓일 수 있으며, 뒤늦게 SSE를 연결해도 버퍼의 이벤트부터 받을 수 있습니다.
+
+주요 연결 지점은 [라우터 (line 23)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/presentation/router.py:23), [작업 관리 (line 122)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/job/application/registry.py:122), [앱 조립 (line 36)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/api/app.py:36), [run_job() (line 31)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/run_job.py:31), [대본 그래프 (line 45)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/steps/script.py:45)입니다.
+
+
+---
+
+3번에서 4번으로 넘어가는 핵심은 `JobRegistry`가 만든 `JobRequest`를 실행기에 제출하는 것입니다.
+
+1. `JobRegistry.start()`가 `jobId`, 프로젝트 ID, 단계명, 입력값, 이벤트 전달 함수를 담은 `JobRequest`를 만듭니다.
+2. `self.executor.submit(request, job.token, on_finish)`를 호출합니다. 여기서 `self.executor`는 앱 조립 시 만들어진 `ThreadJobExecutor`입니다.
+3. `ThreadJobExecutor.submit()`은 `work()` 함수를 만들고, 이를 실행할 `threading.Thread`를 시작합니다. 스레드 이름은 `shorts-{jobId}`이고 daemon으로 설정됩니다.
+4. 새 스레드의 `work()`가 `cancel_scope(token)`을 설정한 뒤 `self.execute(request)`를 호출합니다. `self.execute`는 `api/app.py`에서 `JobRegistry`에 전달했던 `execute()` 함수입니다.
+5. 그 `execute()`가 `run_job(...)`을 호출하면서 `JobRequest`의 프로젝트 ID, 단계명, job ID, 입력값, 이벤트 콜백을 전달합니다.
+
+```
+JobRegistry.start()
+  → ThreadJobExecutor.submit(JobRequest, token, on_finish)
+    → 새 shorts-{jobId} 스레드의 work()
+      → execute(request)             # api/app.py에서 정의
+        → run_job(..., step="script", ...)
+```
+
+이때 `submit()`은 새 스레드 핸들을 즉시 반환하므로 `JobRegistry.start()`는 스레드 종료까지 기다리지 않습니다. 대신 이벤트 루프에서 `started` 이벤트가 오기를 기다립니다. 그 이벤트는 다음 실행 단계에서 `run_job()`이 `run_step()`까지 호출한 뒤 발생합니다.
+
+---
+
+`run_step()`은 단계명을 함수 안에서 `if step == "script"`처럼 직접 분기하지 않습니다. 호출자가 넘긴 문자열 `step`을 **등록된 러너 사전에서 키로 조회**해 해당 단계의 `StepRunner`를 선택합니다.
+
+```python
+if step not in STEP_IDS:
+    raise RequestError(...)             # 허용된 단계 ID인지 확인
+
+runner = runners.get(step)               # 이름으로 러너 조회
+if runner is None:
+    raise RequestError(...)             # 등록되지 않았거나 아직 실행할 수 없는 단계
+```
+
+웹 요청 경로의 `{step}` 값인 `"script"`가 `run_step()`까지 전달되고, `runners`는 `run_job()`이 넘깁니다. 보통 `api/app.py`의 `settings.runners`가 지정되어 있으면 그것을 사용하고, 지정되지 않았으면 `load_runners()`가 단계별 `RUNNER` 객체를 모아 만든 사전을 사용합니다.
+
+`load_runners()`는 예를 들어 다음처럼 단계 이름과 러너를 연결합니다.
+
+modules/pipeline/application/steps/registry.py
+```python
+RUNNERS.update(
+    research=research.RUNNER,
+    script=script.RUNNER,
+    scenes=scenes.RUNNER,
+    images=images.RUNNER,
+    render=render.RUNNER,
+)
+```
+
+따라서 `step == "script"`면 `runners["script"]`, `"render"`면 `runners["render"]`를 선택합니다. 각 `StepRunner`에는 해당 단계의 실행 함수(`run`)와 화면에 표시할 노드 목록 등이 들어 있습니다. 이후 `run_step()`은 선택된 객체의 `runner.run(ctx)`를 호출합니다.
+
+코드 위치는 [run_step() (line 135)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/engine/runner.py:135)과 [load_runners() (line 31)](/Users/fujii0711/Study/Shorts_Maker/shorts_maker_server/src/shorts_maker_server/modules/pipeline/application/steps/registry.py:31)입니다.

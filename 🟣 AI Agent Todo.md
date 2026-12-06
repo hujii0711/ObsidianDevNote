@@ -7,6 +7,7 @@
 - [ ] 프로젝트 산출물 저장(File Storage와 이원화)
 - [ ] 사용자 설정
 - [ ] 기타 설정
+- [ ] JobRegistry메커니즘을 이해하기 위한 간단한 예제 필요(ThreadExecutor 연동)
 
 ---
 ## DB화 (sqlalchemy)
