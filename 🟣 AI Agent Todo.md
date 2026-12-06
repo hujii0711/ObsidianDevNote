@@ -1,4 +1,7 @@
-## DB화 (sqlalchemy)
+
+## 우선 조치 사항
+- [ ] tavlily search와 extract 기능 확인 먼저 필요
+- [ ] 주제, 키워드가 미치는 영향 먼저 확인 
 - [ ] 로그인한 사용자 정보 --> 이후 redux toolkit 전역 상태 관리 --> LangGraph 런타임 정보로 사용
 - [ ] 대화 이력 사용자별로 thread_id별 저장
 - [ ] 프로젝트 산출물 저장(File Storage와 이원화)
@@ -6,9 +9,17 @@
 - [ ] 기타 설정
 
 ---
+## DB화 (sqlalchemy)
+- [ ] 로그인한 사용자 정보 --> 이후 redux toolkit 전역 상태 관리 --> LangGraph 런타임 정보로 사용 v
+- [ ] 대화 이력 사용자별로 thread_id별 저장 v
+- [ ] 프로젝트 산출물 저장(File Storage와 이원화) v
+- [ ] 사용자 설정 v
+- [ ] 기타 설정 v
+
+---
 ## 버그
-- [ ] tavlily search와 extract 기능 확인 먼저 필요
-- [ ] 주제, 키워드가 미치는 영향 먼저 확인
+- [ ] tavlily search와 extract 기능 확인 먼저 필요 v
+- [ ] 주제, 키워드가 미치는 영향 먼저 확인 v
 
 ---
 ## 개선
@@ -24,7 +35,7 @@
 - [ ] 웹검색으로 토대로 LLM의 답변 보강
 - [ ] Bash를 도구로 사용하는 에이전트
 - [ ] 장기메모리(store)에 저장해야할 사항과 checkpointer(새대화)에 저장해야할 사항
-- [ ] Tavliy extract를 WebBaseLoader로 대체 검증(p.287)
+- [x] Tavliy extract를 WebBaseLoader로 대체 검증(p.287)
 - [ ] 현재 페이지 코드를 기반으로 코드작성 및 수정
 - [ ] 모델이 모르는 문제 웹검색으로 답변받는 그래프
 
@@ -93,10 +104,3 @@
 - [x] 테디노트 유투브 강의 랭그래프 소스 코드로 정리하여 edu에 주입 (11.16_1)
 - [x] HITL(review)를 적극적으로 활용
 - [x] 노드 실행후 사용자 승인에 의해 노드 분기하는 로직
-
----
-#### 12월 2일
-- [ ] CLI를 FastAPI 기반으로
-- [ ] demo_fsd 프로젝트
-- [ ] Youtube Data API 사용해보기
-- [ ] postgreSQL crud 데모
