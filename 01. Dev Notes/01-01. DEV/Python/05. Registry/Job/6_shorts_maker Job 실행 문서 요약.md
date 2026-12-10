@@ -5,9 +5,9 @@
 - [[1_JobRegistry 개념]]: Registry 패턴 일반론
 - [[2_ThreadJobExecutor 개념]]: 스레드 실행기 일반론 (asyncio / APScheduler)
 - [[JobRegistry]]: 프로젝트에서 JobRegistry의 역할, 대안, 확장 방향
-- [[5_JobRegistry와 ThreadExecutor 실행 흐름]]: 두 클래스 코드 해설과 실행 예제
+- [[3_JobRegistry와 ThreadExecutor 실행 흐름]]: 두 클래스 코드 해설과 실행 예제
 - [[4_script 실행 흐름]]: `script` 단계 요청이 끝날 때까지의 전체 흐름
-- [[3_JobRegistry 이해를 위한 학습]]: 필요한 배경 지식 학습 로드맵
+- [[5_shorts_maker Job 수행 이해를 위한 학습]]: 필요한 배경 지식 학습 로드맵
 
 ---
 
