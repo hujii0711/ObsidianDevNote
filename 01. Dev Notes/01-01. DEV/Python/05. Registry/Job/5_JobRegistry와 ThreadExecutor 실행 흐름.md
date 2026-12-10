@@ -5,10 +5,10 @@
 
 # 1. 한 줄 요약
 
-| 파일 | 비유 | 하는 일 |
-|---|---|---|
-| [thread_executor.py](src/shorts_maker_server/modules/job/infrastructure/thread_executor.py) | **주방 요리사** | 받은 주문(작업) 하나를 별도 스레드에서 실제로 실행한다 |
-| [registry.py](src/shorts_maker_server/modules/job/application/registry.py) | **홀 매니저 + 주문판** | 주문을 받고, 한 번에 하나만 돌게 막고, 진행 상황을 기록하고, 손님(구독자)에게 알려 주고, 취소를 처리한다 |
+| 파일                                                                                          | 비유              | 하는 일                                                           |
+| ------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------- |
+| [thread_executor.py](src/shorts_maker_server/modules/job/infrastructure/thread_executor.py) | **주방 요리사**      | 받은 주문(작업) 하나를 별도 스레드에서 실제로 실행한다                                |
+| [registry.py](src/shorts_maker_server/modules/job/application/registry.py)                  | **홀 매니저 + 주문판** | 주문을 받고, 한 번에 하나만 돌게 막고, 진행 상황을 기록하고, 손님(구독자)에게 알려 주고, 취소를 처리한다 |
 
 둘 사이의 약속(인터페이스)은 [executor.py](src/shorts_maker_server/modules/job/domain/executor.py)의 `JobExecutor`입니다. 그래서 나중에 요리사를 "다른 서버의 작업자"로 바꿔도 매니저(Registry)의 규칙은 그대로 둘 수 있습니다.
 
