@@ -3,11 +3,9 @@
 - [ ] tavlily search와 extract 기능 확인 먼저 필요
 - [ ] 주제, 키워드가 미치는 영향 먼저 확인 
 - [ ] 로그인한 사용자 정보 --> 이후 redux toolkit 전역 상태 관리 --> LangGraph 런타임 정보로 사용
-- [ ] 대화 이력 사용자별로 thread_id별 저장
+- [ ] 대화 이력 사용자별로 thread_id별 저장 --> 대화 이력 저장 할게 없음
 - [ ] 프로젝트 산출물 저장(File Storage와 이원화)
 - [ ] 사용자 설정
-- [ ] 기타 설정
-- [ ] JobRegistry메커니즘을 이해하기 위한 간단한 예제 필요(ThreadExecutor 연동)
 
 ---
 ## DB화 (sqlalchemy)
@@ -36,7 +34,6 @@
 - [ ] 웹검색으로 토대로 LLM의 답변 보강
 - [ ] Bash를 도구로 사용하는 에이전트
 - [ ] 장기메모리(store)에 저장해야할 사항과 checkpointer(새대화)에 저장해야할 사항
-- [x] Tavliy extract를 WebBaseLoader로 대체 검증(p.287)
 - [ ] 현재 페이지 코드를 기반으로 코드작성 및 수정
 - [ ] 모델이 모르는 문제 웹검색으로 답변받는 그래프
 
@@ -49,6 +46,7 @@
 - [ ] 유저가 토큰 사용량 확인하는 페이지
 - [ ] 스트리밍중 토큰 사용량 확인
 - [ ] 이벤트 스트리밍: astream_events, 도구 진행 상황 표시
+- [ ] 프로젝트 목록 셀 클릭시 쇼츠 제작이 끝난 작업은 별도 작업 결과 요약 하는 화면
 
 #### 3. Database
 - [ ] 프로젝트 DB 관리
@@ -58,11 +56,10 @@
 #### 4. LLM(Agent)
 - [ ] LLM 메모리 절약 위한 설정 소스내 확인
 - [ ] 시스템 프롬프트와 프롬프트 모듈화
-- [x] 동영상 생성 모델 연동
 - [ ] 이미지 모델도 언어모델처럼 서버로 초기화
 - [ ] ReAct 에이전트(답이 나올때까지 반복하는 에이전트 패턴) 실험
 - [ ] 사용자 질의(쿼리) 재작성하는 기능 실험(프롬프트로 재작성)
-- [ ] REPL 도구 확인
+- [ ] PEPL 도구화 하여 데모 만들기
 
 #### 5. 기타
 - [ ] 자막 대응하면 이미지 연결
@@ -70,28 +67,20 @@
 - [ ] 그래프 내부 작업 현황 web에 출력
 - [ ] 테디노트 GoogleNews
 - [ ] LangGraph를 SDK 버전, SDK마저 없는 버전으로 구현해보기
-- [x] 별도 프로젝트 폴더로 구성
 - [ ] Youtube Data API 활용
-- [ ] cli 방식 제거하고 fastapi 방식 사용시 문제되는 점 파악(동시 접속 처리등)
 
 ---
 ## 추후
 - [ ] 테디노트 유틸성 메서드 별도 정리
 - [ ] aws로 서비스화
 - [ ] 테디노트 밋업 PDF 자료
-- [x] 유투브 음악 다운로드 프로그램
+
 - [ ] 프롬프트로 LLM 답변 실험(prompt hub)
 
 ---
 ## 파이썬 문법
 - [ ] GraphError 역할외 파이썬 예외클래스 정의하여 사용하는 방법
-- [x] `def __call__(self, *args, **kwargs):`
-	`raise GraphError(OFFLINE_MESSAGE)`
-	`def __getattr__(self, name: str):`
-- [x] json 읽기 쓰기 파일읽기 파일쓰기
-- [x] uv run -m 과 uv run python의 차이
 - [ ] 파이썬 예외 처리
-
 
 ---
 ## History
@@ -105,3 +94,16 @@
 - [x] 테디노트 유투브 강의 랭그래프 소스 코드로 정리하여 edu에 주입 (11.16_1)
 - [x] HITL(review)를 적극적으로 활용
 - [x] 노드 실행후 사용자 승인에 의해 노드 분기하는 로직
+- [x] JobRegistry메커니즘을 이해하기 위한 간단한 예제 필요(ThreadExecutor 연동)
+- [x] `def __call__(self, *args, **kwargs):`
+	`raise GraphError(OFFLINE_MESSAGE)`
+	`def __getattr__(self, name: str):`
+- [x] json 읽기 쓰기 파일읽기 파일쓰기
+- [x] uv run -m 과 uv run python의 차이
+- [x] 유투브 음악 다운로드 프로그램
+- [x] 별도 프로젝트 폴더로 구성
+- [x] cli 방식 제거하고 fastapi 방식 사용시 문제되는 점 파악(동시 접속 처리등)
+- [x] Tavliy extract를 WebBaseLoader로 대체 검증(p.287)
+---
+데모를 만들고 데모를 기반으로 기능 추가 방식
+
