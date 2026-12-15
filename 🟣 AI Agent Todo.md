@@ -69,6 +69,7 @@
 - [ ] LangGraph를 SDK 버전, SDK마저 없는 버전으로 구현해보기
 - [ ] Youtube Data API 활용
 - [ ] JEV 도입 시도
+- [ ] LangSmith 사용해보기
 
 ---
 ## 추후
