@@ -5,7 +5,8 @@
 - [ ] UIStyle 인라인 방식 예시 확인
 - [ ] 21종 EXC Class명 조합하는 default, 속성(AdjustTheme, UIStyleID 등)
 - [ ] EXC 스타일 관련 고유 속성 목록화
-
+- [ ] rect에서 사용중인 속성 실제 구현되었는지 확인 필요
+- [ ] Fire Event 구현한 공통 내 담당 21종 구현 계획 
 
 
 
