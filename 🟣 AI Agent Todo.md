@@ -54,6 +54,7 @@
 - [ ] Youtube Data API 활용
 - [ ] JEV 도입 시도
 - [ ] LangSmith 사용해보기 V
+- [ ] 공공 서비스 MCP 탐색
 
 ---
 ## 추후
