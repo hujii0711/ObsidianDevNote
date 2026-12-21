@@ -366,3 +366,183 @@ context = "\n\n".join(
 지금 당장 안 바꿔도 두 예제는 잘 돌아갑니다. 설명만 물어보신 것 같아서 파일은 수정하지 않았습니다.
 
 ex06.py와 ex07.py를 위처럼 `search()`를 쓰도록 수정해 드릴까요?
+
+---
+
+Agentic RAG나 LangGraph 학습 프로젝트에 웹 검색 기능을 추가하려는 목적이라면 **Tavily, Exa, Brave Search, SerpAPI**를 우선 추천합니다.
+
+특히 웹 검색 결과를 LLM에 전달하고, Agent가 검색 결과를 관찰한 뒤 추가 검색 여부를 결정하는 구조라면 일반 검색엔진보다 **AI Agent 연동에 적합한 검색 API**를 선택하는 것이 좋습니다.
+
+## **1. 추천 웹 검색 도구 4가지**
+
+[InnovaHack — India's Largest Hiring & Startup Hackathon | By Elite Forums](https://images.openai.com/static-rsc-4/NPHDM-yZ5oUJYhWz5otw7E5i6TrOb_aMwCNwcwNVraGrobGmNOz3i0pzRQmz4xWvUFeRTBPexDq0LPs2dlavVLRfb_-X6-KsPRZrP4HFVAbyUofqxdqLNQZbFczhTpZSsX-fkVdSmrhsMVjCyziLI2BsoPtaX3HmGMfhu70h2Rk?purpose=inline)
+
+**1.** **Tavily**
+
+학습용 1순위
+
+- AI Agent와 LLM을 위한 검색 결과 제공
+    
+- 검색(Search), 페이지 추출(Extract), 사이트 크롤링(Crawl), 심층 조사(Research)
+    
+- LangChain 및 MCP 연동 지원
+    
+- 무료 월 1,000 크레딧 제공
+    
+- 공식 문서: [Tavily Docs](https://docs.tavily.com/?utm_source=chatgpt.com)
+    
+    Tavily Docs+1
+    
+
+[exa.ai: Search API for AI applications | Product Hunt](https://images.openai.com/static-rsc-4/KTGBIKzzQpQEo6bJ2A8xW4bcL6u_g5kWCX4cQq6dv1EQ0uuCeQmq5vWRN5WYt853Ni4AMB1XJ9tzBVMIjCEvAfmit53S6tZAYCNMBkF5e-r7n1W_NlQR_HrQQOXw2JMB7ut6kqILSgBBfLn_Oa7l4OKbS9jh7BT3JhJeulcSqus?purpose=inline)
+
+**2.** **Exa**
+
+의미 기반 검색
+
+- 키워드뿐 아니라 의미 기반 검색(Neural Search) 지원
+    
+- 검색 결과와 웹페이지 본문·하이라이트를 함께 가져올 수 있음
+    
+- 복잡한 조사에는 Deep Search 활용 가능
+    
+- 검색 API는 Lite 기준 1,000회당 $4부터
+    
+- 공식 문서: [Exa Docs](https://exa.ai/docs/admin/faqs?utm_source=chatgpt.com)
+    
+    Pay-as-You-Go Plans for AI Search+1
+    
+
+[Brave Search | Search Engines | Essentials | Awesome Privacy](https://images.openai.com/static-rsc-4/zcEeylNyqZxSQJGBV30Ba4WfNpF1ZuJx1xkEdAMapjlG6NE0Wto0LXyAb00S5DC0iZrY2KBv2-HjRkk1rVSMGx3mBB7Bxnd5AFFN6B7eQG0U_zB-BWbKL9u1CnY-wrQaCcqT7bupCSk4GUKNBZCnjvqXKpDmB_fqoFTDqnThP9c?purpose=inline)
+
+**3.** **Brave Search API**
+
+비용 효율성
+
+- 자체 웹 검색 인덱스 기반
+    
+- 일반 웹 검색과 AI용 LLM Context 제공
+    
+- 뉴스·이미지·동영상 검색 지원
+    
+- 검색 API 1,000회당 $5, 월 $5 무료 크레딧
+    
+- 공식 문서: [Brave API Docs](https://api-dashboard.search.brave.com/documentation?utm_source=chatgpt.com)
+    
+    Brave Search API+1
+    
+
+[SerpAPI - AI Tool Review | LinkGo](https://images.openai.com/static-rsc-4/9OGnVaTLIFul-vQvYa6nponJfhLXBtkjW1SdNJDupNDHl0gc38QwLffFzddp4_kcPFeCLepSKTazT0Jy3TMUkVwZCjjTXcEVhEKcuuz8eiFjbO6cK3niG1BBAUgNrhrEnobjNoCAyNv9O4Q5Yv1c4w0Cg9YysUQYpDceeWF3ong?purpose=inline)
+
+**4.** **SerpApi**
+
+Google 검색 결과 활용
+
+- Google 검색 결과를 구조화된 JSON으로 제공
+    
+- 지역·뉴스·이미지·쇼핑 등 검색 옵션
+    
+- 기존 검색엔진의 결과 형식을 활용하고 싶을 때 적합
+    
+- 공식 문서: [SerpApi Docs](https://serpapi.com/search-api?utm_source=chatgpt.com)
+    
+    SerpApi+1
+    
+
+## **2. 기능 비교**
+
+|비교 항목|Tavily|Exa|Brave|SerpApi|
+|---|---|---|---|---|
+|AI Agent 최적화|매우 적합|매우 적합|적합|별도 구현|
+|의미 기반 검색|지원|강점|제한적|검색엔진 기반|
+|웹페이지 본문 추출|지원|지원|별도 처리|별도 처리|
+|심층 조사|지원|지원|직접 구현|직접 구현|
+|Google 검색 결과|아니요|아니요|아니요|지원|
+|LangGraph 학습|추천|추천|적합|적합|
+
+_기능 비교는 각 서비스의 API 제공 기능을 기준으로 한 것입니다. 검색 품질은 질문과 도메인에 따라 달라집니다._
+
+## **3. LangGraph에서 Tavily 사용하는 방법**
+
+개인적으로는 Tavily로 시작하는 것을 추천합니다. 현재 사용 중인 LangGraph 및 Python 학습 환경과 바로 연결할 수 있고, 검색과 페이지 추출을 별도 Tool로 구성할 수 있기 때문입니다.
+
+### **설치**
+
+```
+uv add langchain-tavily
+```
+
+API Key는 환경변수로 설정합니다.
+
+```
+export TAVILY_API_KEY="발급받은_API_KEY"
+```
+
+### **기본 검색 도구 구현**
+
+```
+from langchain_tavily import TavilySearch
+
+web_search = TavilySearch(
+    max_results=5,
+    topic="general",
+    search_depth="basic"
+)
+
+result = web_search.invoke({
+    "query": "LangGraph 최신 StateGraph 사용 방법"
+})
+
+print(result)
+```
+
+공식 LangChain 통합 문서: [Tavily Integration](https://docs.langchain.com/oss/python/integrations/providers/tavily?utm_source=chatgpt.com)
+
+Docs by LangChain+1
+
+### **Agent에 웹 검색 도구 연결**
+
+```
+from langchain.agents import create_agent
+from langchain_tavily import TavilySearch
+
+web_search = TavilySearch(max_results=5)
+
+agent = create_agent(
+    model=llm,
+    tools=[web_search],
+    system_prompt="""
+    당신은 웹 검색 기반 조사 Agent입니다.
+
+    1. 최신 정보가 필요한 질문은 웹 검색을 수행합니다.
+    2. 검색 결과가 부족하면 검색어를 수정합니다.
+    3. 여러 출처를 비교합니다.
+    4. 충분한 근거가 확보되면 최종 답변을 작성합니다.
+    """
+)
+
+result = agent.invoke({
+    "messages": [
+        {"role": "user", "content": "LangGraph의 최신 Checkpointer 사용 방법을 조사해 줘"}
+    ]
+})
+```
+
+이렇게 하면 Agent가 필요에 따라 Tavily 검색 도구를 호출할 수 있습니다.
+
+## **4. 학습 목적별 최종 추천**
+
+|학습 목적|추천 도구|
+|---|---|
+|Naive RAG 외부 검색 추가|Tavily|
+|Corrective RAG 외부 재검색|Tavily|
+|Adaptive RAG 검색 전략 비교|Tavily + Exa|
+|Agentic RAG Tool Calling|Tavily|
+|의미 기반 웹 검색|Exa|
+|Google 검색 결과 활용|SerpApi|
+
+**추천 학습 조합은 Tavily 단독으로 시작한 후 Exa를 추가하는 방식입니다.**
+
+참고로 인터넷이 차단된 기업 내부 개발 환경에서는 외부 검색 API를 직접 호출할 수 없습니다. 그런 경우 사내 Elasticsearch를 `search_internal_documents()` 도구로 제공하고, 외부 웹 검색은 별도 허용 환경에서 실행하도록 설계하는 것이 좋습니다.
+
+다음 단계로는 **Tavily 검색 → 검색 결과 평가 → Query Rewrite → 재검색** 순서로 Corrective RAG를 구현해 보는 것을 추천합니다.
